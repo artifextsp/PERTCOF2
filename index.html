@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PERTCOF — Taller de Escritura de Prompts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --per:#6C63FF;--per-bg:#EDE9FF;
+  --t:#FF6B6B;--t-bg:#FFE8E8;
+  --co:#FFA726;--co-bg:#FFF3E0;
+  --f:#26A69A;--f-bg:#E0F2F1;
+  --bg:#F5F7FA;--surface:#FFFFFF;--text:#1A1A2E;--text-secondary:#555770;
+  --border:#E2E5F1;--shadow:0 2px 12px rgba(0,0,0,.06);
+  --radius:12px;--radius-sm:8px;
+  --nav-h:64px;
+}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 16px)}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased}
+
+.nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,4vw,48px)}
+.nav-brand{font-weight:800;font-size:1.15rem;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.nav-brand span{background:linear-gradient(135deg,var(--per),var(--t));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-links{display:flex;gap:4px}
+.nav-links a{text-decoration:none;color:var(--text-secondary);font-weight:500;font-size:.9rem;padding:8px 16px;border-radius:var(--radius-sm);transition:all .2s}
+.nav-links a:hover,.nav-links a.active{background:var(--per-bg);color:var(--per)}
+.hamburger{display:none;background:none;border:none;cursor:pointer;padding:8px}
+.hamburger svg{width:24px;height:24px;stroke:var(--text)}
+
+.hero{margin-top:var(--nav-h);padding:clamp(40px,6vw,80px) clamp(16px,4vw,48px) clamp(28px,4vw,56px);text-align:center;background:linear-gradient(160deg,#f0edff 0%,#fff5f5 50%,#e8faf8 100%)}
+.hero h1{font-size:clamp(1.8rem,5vw,3rem);font-weight:800;letter-spacing:-.03em;margin-bottom:12px}
+.hero h1 .highlight{background:linear-gradient(135deg,var(--per),var(--t),var(--co),var(--f));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{max-width:640px;margin:0 auto;color:var(--text-secondary);font-size:clamp(.95rem,2vw,1.1rem)}
+.hero-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:999px;font-size:.82rem;font-weight:600}
+.badge-per{background:var(--per-bg);color:var(--per)}
+.badge-t{background:var(--t-bg);color:var(--t)}
+.badge-co{background:var(--co-bg);color:var(--co)}
+.badge-f{background:var(--f-bg);color:var(--f)}
+
+.container{max-width:1100px;margin:0 auto;padding:0 clamp(16px,4vw,48px)}
+section{padding:clamp(28px,5vw,64px) 0}
+
+.section-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 14px;border-radius:999px;font-size:.8rem;font-weight:600;margin-bottom:12px}
+.section-title{font-size:clamp(1.4rem,3vw,1.9rem);font-weight:800;letter-spacing:-.02em;margin-bottom:8px}
+.section-desc{color:var(--text-secondary);max-width:600px;margin-bottom:28px}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:clamp(18px,3vw,28px);box-shadow:var(--shadow)}
+
+.comp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-bottom:40px}
+.comp-card{border-top:4px solid;border-radius:var(--radius);padding:20px;background:var(--surface);box-shadow:var(--shadow)}
+.comp-card.per{border-color:var(--per)}.comp-card.t{border-color:var(--t)}.comp-card.co{border-color:var(--co)}.comp-card.f{border-color:var(--f)}
+.comp-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:800;margin-bottom:10px;font-family:'JetBrains Mono',monospace}
+.comp-icon.per{background:var(--per-bg);color:var(--per)}.comp-icon.t{background:var(--t-bg);color:var(--t)}.comp-icon.co{background:var(--co-bg);color:var(--co)}.comp-icon.f{background:var(--f-bg);color:var(--f)}
+.comp-card h3{font-size:1rem;font-weight:700;margin-bottom:4px}
+.comp-card p{font-size:.87rem;color:var(--text-secondary)}
+.comp-card .ejemplo{margin-top:10px;padding:10px 12px;background:#F8F9FC;border-radius:6px;font-size:.82rem;color:var(--text);border-left:3px solid}
+.comp-card.per .ejemplo{border-color:var(--per)}.comp-card.t .ejemplo{border-color:var(--t)}.comp-card.co .ejemplo{border-color:var(--co)}.comp-card.f .ejemplo{border-color:var(--f)}
+
+.examples-tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.ex-tab{padding:7px 18px;border-radius:var(--radius-sm);border:2px solid var(--border);background:transparent;cursor:pointer;font-weight:600;font-size:.87rem;transition:all .2s;font-family:inherit;color:var(--text-secondary)}
+.ex-tab.active{border-color:var(--per);background:var(--per-bg);color:var(--per)}
+.ex-tab:hover:not(.active){border-color:#ccc}
+.example-block{display:none}.example-block.active{display:block}
+.prompt-assembled{background:#F8F9FC;border:1px solid var(--border);border-radius:var(--radius-sm);padding:18px;font-size:.92rem;line-height:1.7;margin-top:10px}
+.prompt-assembled .tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:.73rem;font-weight:700;font-family:'JetBrains Mono',monospace;margin-right:4px;vertical-align:middle}
+.tag-per{background:var(--per-bg);color:var(--per)}.tag-t{background:var(--t-bg);color:var(--t)}.tag-co{background:var(--co-bg);color:var(--co)}.tag-f{background:var(--f-bg);color:var(--f)}
+
+.warnings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:20px}
+.warning-card{display:flex;gap:12px;padding:16px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface)}
+.warning-icon{width:38px;height:38px;min-width:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem}
+.warning-card h4{font-size:.88rem;font-weight:700;margin-bottom:3px}
+.warning-card p{font-size:.82rem;color:var(--text-secondary)}
+
+/* WORKSHOP RETO GRID */
+.reto-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:24px}
+@media(max-width:500px){.reto-grid{grid-template-columns:repeat(2,1fr)}}
+.reto-card{padding:12px;border-radius:var(--radius-sm);border:2px solid var(--border);background:var(--surface);cursor:pointer;transition:all .2s;text-align:center;position:relative}
+.reto-card:hover{border-color:var(--per);background:var(--per-bg);transform:translateY(-2px)}
+.reto-card.active{border-color:var(--per);background:var(--per);color:white}
+.reto-card.active .reto-area{color:rgba(255,255,255,.8)}
+.reto-card .reto-num{font-weight:800;font-size:.95rem;margin-bottom:2px}
+.reto-card .reto-area{font-size:.75rem;color:var(--text-secondary)}
+.reto-card .reto-emoji{font-size:1.4rem;margin-bottom:4px}
+.reto-card .reto-badge-count{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:var(--t);color:white;font-size:.68rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+.diff-pill{display:inline-flex;padding:2px 10px;border-radius:999px;font-size:.72rem;font-weight:600;margin-top:4px}
+.dp-basico{background:#E8F5E9;color:#2E7D32}.dp-intermedio{background:#FFF8E1;color:#F57F17}.dp-avanzado{background:#FCE4EC;color:#C62828}
+.reto-card.active .dp-basico,.reto-card.active .dp-intermedio,.reto-card.active .dp-avanzado{background:rgba(255,255,255,.25);color:white}
+
+.reto-header{margin-bottom:20px}
+.reto-header h3{font-size:1.1rem;font-weight:700;margin-bottom:4px}
+.reto-header .difficulty{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:.73rem;font-weight:600}
+.diff-basico{background:#E8F5E9;color:#2E7D32}.diff-intermedio{background:#FFF8E1;color:#F57F17}.diff-avanzado{background:#FCE4EC;color:#C62828}
+.reto-description{color:var(--text-secondary);font-size:.92rem;margin-top:8px;line-height:1.6}
+.attempt-counter{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--text-secondary);margin-top:8px}
+.attempt-counter strong{color:var(--per);font-family:'JetBrains Mono',monospace}
+
+.fields-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:700px){.fields-grid{grid-template-columns:1fr}}
+.field-group{display:flex;flex-direction:column}
+.field-label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.88rem;margin-bottom:3px}
+.field-label .dot{width:10px;height:10px;border-radius:50%}
+.dot-per{background:var(--per)}.dot-t{background:var(--t)}.dot-co{background:var(--co)}.dot-f{background:var(--f)}
+.field-hint{font-size:.78rem;color:var(--text-secondary);margin-bottom:5px}
+.field-group textarea{width:100%;min-height:90px;padding:10px 12px;border:2px solid var(--border);border-radius:var(--radius-sm);font-family:'Inter',sans-serif;font-size:.9rem;resize:vertical;transition:border-color .2s;line-height:1.5;background:var(--surface)}
+.field-group textarea:focus{outline:none}
+.field-group textarea.focus-per:focus{border-color:var(--per)}.field-group textarea.focus-t:focus{border-color:var(--t)}.field-group textarea.focus-co:focus{border-color:var(--co)}.field-group textarea.focus-f:focus{border-color:var(--f)}
+.field-feedback{font-size:.78rem;margin-top:3px;min-height:18px;transition:all .3s}
+.feedback-ok{color:#2E7D32}.feedback-warn{color:#E65100}.feedback-err{color:#C62828}
+
+.btn-row{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.btn{padding:10px 24px;border-radius:var(--radius-sm);border:none;cursor:pointer;font-family:inherit;font-weight:600;font-size:.88rem;transition:all .2s;display:inline-flex;align-items:center;gap:7px}
+.btn-primary{background:var(--per);color:white}.btn-primary:hover{background:#5A52D5;transform:translateY(-1px)}
+.btn-secondary{background:var(--surface);color:var(--text);border:2px solid var(--border)}.btn-secondary:hover{border-color:var(--per);background:var(--per-bg)}
+.btn-danger{background:#FCE4EC;color:#C62828;border:2px solid transparent}.btn-danger:hover{background:#F8BBD0}
+.btn-copy.copied{background:#26A69A;color:white;border-color:#26A69A}
+
+.preview-area{margin-top:24px}
+.preview-panel{display:none}
+.preview-panel.visible{display:block}
+.preview-box{background:#F8F9FC;border:2px solid var(--border);border-radius:var(--radius);padding:18px;font-size:.92rem;line-height:1.7;white-space:pre-wrap;word-break:break-word;font-family:'Inter',sans-serif;transition:border-color .3s}
+.comparison-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
+@media(max-width:700px){.comparison-grid{grid-template-columns:1fr}}
+.comp-label{font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px;display:flex;align-items:center;gap:6px}
+.comp-label .comp-dot{width:8px;height:8px;border-radius:50%}
+.student-dot{background:var(--per)}.ref-dot{background:var(--f)}
+.ref-box{background:#F0FDF4;border:2px solid #A5D6A7;border-radius:var(--radius);padding:18px;font-size:.87rem;line-height:1.7;white-space:pre-wrap}
+
+.quality-bar-container{margin-top:18px}
+.quality-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.quality-label{font-weight:700;font-size:.88rem}
+.quality-score{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:.88rem}
+.quality-track{height:8px;background:var(--border);border-radius:999px;overflow:hidden}
+.quality-fill{height:100%;border-radius:999px;transition:width .5s ease,background .5s ease;width:0}
+
+.history-empty{text-align:center;padding:28px;color:var(--text-secondary);font-size:.9rem}
+.history-list{display:flex;flex-direction:column;gap:10px}
+.history-item{border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;background:var(--surface);cursor:pointer;transition:all .2s}
+.history-item:hover{border-color:var(--per);box-shadow:0 2px 8px rgba(108,99,255,.1)}
+.history-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px}
+.history-reto{font-weight:700;font-size:.85rem}.history-time{font-size:.78rem;color:var(--text-secondary);font-family:'JetBrains Mono',monospace}
+.history-quality{font-size:.78rem;font-weight:600}
+.history-preview{font-size:.82rem;color:var(--text-secondary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5}
+.history-expanded{display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.history-item.expanded .history-expanded{display:block}
+.history-expanded pre{white-space:pre-wrap;font-size:.85rem;line-height:1.6;background:#F8F9FC;padding:12px;border-radius:var(--radius-sm)}
+
+.footer{text-align:center;padding:28px 16px;color:var(--text-secondary);font-size:.82rem;border-top:1px solid var(--border);margin-top:40px}
+
+.toast{position:fixed;bottom:20px;right:20px;background:var(--text);color:white;padding:10px 22px;border-radius:var(--radius-sm);font-weight:500;font-size:.87rem;transform:translateY(100px);opacity:0;transition:all .3s ease;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,.15);max-width:90vw}
+.toast.show{transform:translateY(0);opacity:1}
+
+@media(max-width:600px){
+  .nav-links{position:fixed;top:var(--nav-h);left:0;right:0;background:var(--surface);flex-direction:column;padding:16px;border-bottom:1px solid var(--border);display:none;box-shadow:var(--shadow)}
+  .nav-links.open{display:flex}
+  .hamburger{display:block}
+}
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .5s ease,transform .5s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+.progress-bar-mini{display:flex;gap:3px;margin-top:12px}
+.progress-bar-mini .pip{width:24px;height:6px;border-radius:3px;background:var(--border);transition:background .3s}
+.progress-bar-mini .pip.done{background:var(--per)}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand"><svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="8" fill="url(#g)"/><defs><linearGradient id="g" x1="0" y1="0" x2="28" y2="28"><stop stop-color="#6C63FF"/><stop offset="1" stop-color="#FF6B6B"/></linearGradient></defs><text x="14" y="19" text-anchor="middle" fill="white" font-size="13" font-weight="800" font-family="Inter,sans-serif">P</text></svg><span>PERTCOF</span></div>
+  <button class="hamburger" onclick="document.getElementById('navLinks').classList.toggle('open')" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <div class="nav-links" id="navLinks">
+    <a href="#aprendizaje" class="active" onclick="closeNav()">Aprendizaje</a>
+    <a href="#taller" onclick="closeNav()">Taller</a>
+    <a href="#historial" onclick="closeNav()">Historial</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <h1>Aprende la técnica <span class="highlight">PERTCOF</span></h1>
+  <p>Construye prompts claros, estructurados y efectivos para sacarle el máximo provecho a la inteligencia artificial. Para todos los niveles.</p>
+  <div class="hero-badges">
+    <span class="hero-badge badge-per">PER — Persona</span>
+    <span class="hero-badge badge-t">T — Tarea</span>
+    <span class="hero-badge badge-co">CO — Contexto</span>
+    <span class="hero-badge badge-f">F — Formato</span>
+  </div>
+</header>
+
+<!-- SECCIÓN 1: APRENDIZAJE -->
+<section id="aprendizaje">
+<div class="container">
+  <div class="reveal">
+    <div class="section-tag badge-per">Módulo 1</div>
+    <h2 class="section-title">¿Qué es PERTCOF?</h2>
+    <p class="section-desc">PERTCOF es una fórmula sencilla con 4 bloques para pedirle cosas a la IA de forma clara. Piensa en ella como una receta: si pones todos los ingredientes, el resultado será mucho mejor.</p>
+  </div>
+
+  <div class="comp-grid reveal">
+    <div class="comp-card per">
+      <div class="comp-icon per">PER</div>
+      <h3>Persona Experta</h3>
+      <p>Le dices a la IA <strong>quién debe ser</strong>. Es como asignarle un papel: "sé un chef", "sé una veterinaria", "sé un historiador". Entre más específico el rol, mejor respuesta obtienes.</p>
+      <div class="ejemplo"><strong>Ejemplo:</strong> "Eres un nutricionista deportivo con experiencia en alimentación para adolescentes."</div>
+    </div>
+    <div class="comp-card t">
+      <div class="comp-icon t">T</div>
+      <h3>Tarea</h3>
+      <p>Le dices a la IA <strong>qué debe hacer</strong>. Usa verbos claros: "explica", "compara", "crea", "recomienda", "haz una lista". Evita cosas vagas como "háblame de...".</p>
+      <div class="ejemplo"><strong>Ejemplo:</strong> "Crea un plan de alimentación semanal con desayuno, almuerzo y cena."</div>
+    </div>
+    <div class="comp-card co">
+      <div class="comp-icon co">CO</div>
+      <h3>Contexto</h3>
+      <p>Le das a la IA <strong>la información que necesita</strong> para responderte bien: para quién es, qué restricciones hay, cuál es la situación. Sin contexto, la IA adivina y puede fallar.</p>
+      <div class="ejemplo"><strong>Ejemplo:</strong> "Es para un estudiante de 16 años que entrena fútbol 3 veces por semana y es intolerante a la lactosa."</div>
+    </div>
+    <div class="comp-card f">
+      <div class="comp-icon f">F</div>
+      <h3>Formato</h3>
+      <p>Le dices a la IA <strong>cómo quieres la respuesta</strong>: como lista, tabla, párrafos cortos, paso a paso, con ejemplos, etc. El formato correcto hace que la respuesta sea realmente útil.</p>
+      <div class="ejemplo"><strong>Ejemplo:</strong> "Preséntalo como una tabla con los días de la semana y las tres comidas de cada día."</div>
+    </div>
+  </div>
+
+  <div class="reveal">
+    <h2 class="section-title" style="margin-bottom:16px">Ejemplos: de simple a avanzado</h2>
+    <div class="examples-tabs">
+      <button class="ex-tab active" onclick="showExample('simple',this)">Simple</button>
+      <button class="ex-tab" onclick="showExample('intermedio',this)">Intermedio</button>
+      <button class="ex-tab" onclick="showExample('avanzado',this)">Avanzado</button>
+    </div>
+
+    <div class="example-block active" id="ex-simple">
+      <div class="card">
+        <p style="margin-bottom:10px;font-weight:600;">Tema: Receta de cocina</p>
+        <div class="prompt-assembled">
+<span class="tag tag-per">PER</span> Eres un chef casero con experiencia en comida rápida y saludable.
+<span class="tag tag-t">T</span> Dame una receta fácil de preparar para una cena entre amigos.
+<span class="tag tag-co">CO</span> Somos 4 personas, tenemos máximo 30 minutos para cocinar y uno de los invitados es vegetariano.
+<span class="tag tag-f">F</span> Escríbela paso a paso, con la lista de ingredientes al inicio y el tiempo estimado de cada paso.</div>
+        <p style="margin-top:14px;font-size:.85rem;color:var(--text-secondary)"><strong>¿Por qué funciona?</strong> Es simple pero tiene todo: un rol claro, una tarea concreta, datos de la situación real y un formato que facilita seguir la receta.</p>
+      </div>
+    </div>
+
+    <div class="example-block" id="ex-intermedio">
+      <div class="card">
+        <p style="margin-bottom:10px;font-weight:600;">Tema: Plan de estudio</p>
+        <div class="prompt-assembled">
+<span class="tag tag-per">PER</span> Eres un tutor académico con experiencia ayudando a estudiantes a preparar exámenes finales.
+<span class="tag tag-t">T</span> Diseña un plan de estudio de 2 semanas para preparar un examen de historia universal que cubre desde la Revolución Francesa hasta la Guerra Fría.
+<span class="tag tag-co">CO</span> Soy estudiante de grado 11, tengo clases en la mañana y solo puedo estudiar 2 horas diarias en la tarde. Mi punto débil son las fechas y me va mejor cuando uso esquemas visuales.
+<span class="tag tag-f">F</span> Organízalo como un calendario día por día, con el tema de cada sesión, la técnica de estudio sugerida y un mini-objetivo para cada día.</div>
+        <p style="margin-top:14px;font-size:.85rem;color:var(--text-secondary)"><strong>¿Por qué funciona?</strong> El rol es más preciso, la tarea tiene alcance y límite de tiempo, el contexto incluye información personal del estudiante, y el formato pide una estructura calendario útil.</p>
+      </div>
+    </div>
+
+    <div class="example-block" id="ex-avanzado">
+      <div class="card">
+        <p style="margin-bottom:10px;font-weight:600;">Tema: Proyecto de emprendimiento</p>
+        <div class="prompt-assembled">
+<span class="tag tag-per">PER</span> Eres un consultor de negocios con experiencia asesorando emprendimientos juveniles en Latinoamérica, especialmente en negocios digitales con bajo presupuesto.
+<span class="tag tag-t">T</span> Evalúa mi idea de negocio, identifica sus fortalezas y debilidades, y propón 3 mejoras concretas para hacerla más viable. Además, sugiere un nombre creativo para la marca.
+<span class="tag tag-co">CO</span> Quiero crear una tienda online de ropa de segunda mano (thrift store) enfocada en estudiantes universitarios de mi ciudad (Barranquilla, Colombia). Mi presupuesto inicial es de $500.000 COP, no tengo experiencia previa en ventas pero sé usar redes sociales. Mis competidores serían tiendas de Instagram y el mercado de Facebook.
+<span class="tag tag-f">F</span> Responde con: (1) Análisis DOFA en tabla. (2) Las 3 mejoras explicadas en párrafos cortos. (3) 5 opciones de nombre con una breve justificación de cada una.</div>
+        <p style="margin-top:14px;font-size:.85rem;color:var(--text-secondary)"><strong>¿Por qué funciona?</strong> Múltiples tareas articuladas, contexto rico con datos reales (ciudad, presupuesto, competencia), y formato que combina tabla + párrafos + lista creativa. Es un prompt profesional accesible para cualquier estudiante.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal" style="margin-top:40px">
+    <h2 class="section-title">Consejos y Errores Comunes</h2>
+    <p class="section-desc">Sigue estos consejos para que tus prompts pasen de "normales" a "excelentes".</p>
+    <div class="warnings-grid">
+      <div class="warning-card">
+        <div class="warning-icon" style="background:#EDE9FF;color:var(--per)">🎭</div>
+        <div><h4>No digas solo "experto"</h4><p>"Eres un experto" es muy vago. Di en qué es experto, para quién trabaja y qué tipo de problemas resuelve.</p></div>
+      </div>
+      <div class="warning-card">
+        <div class="warning-icon" style="background:#FFE8E8;color:var(--t)">⚡</div>
+        <div><h4>No te contradigas</h4><p>Si pides "respuesta corta" no pidas también "explica todo en detalle". Asegúrate de que la tarea y el formato sean coherentes.</p></div>
+      </div>
+      <div class="warning-card">
+        <div class="warning-icon" style="background:#FFF3E0;color:var(--co)">📋</div>
+        <div><h4>Sin contexto = respuesta genérica</h4><p>Si no dices para quién es, la IA inventa. Siempre incluye: público, situación, limitaciones o datos importantes.</p></div>
+      </div>
+      <div class="warning-card">
+        <div class="warning-icon" style="background:#E0F2F1;color:var(--f)">📐</div>
+        <div><h4>El formato cambia todo</h4><p>La misma información en tabla, lista o párrafo puede ser más o menos útil. Piensa: ¿cómo voy a USAR esta respuesta?</p></div>
+      </div>
+      <div class="warning-card">
+        <div class="warning-icon" style="background:#FFF8E1;color:#F57F17">🚫</div>
+        <div><h4>Evita prompts vagos</h4><p>"Háblame del medio ambiente" da respuestas genéricas. "Dame 5 acciones que puedo hacer en mi colegio para reducir plástico" da respuestas útiles.</p></div>
+      </div>
+      <div class="warning-card">
+        <div class="warning-icon" style="background:#FCE4EC;color:#C62828">🔄</div>
+        <div><h4>Mejora en cada intento</h4><p>Tu primer prompt no tiene que ser perfecto. Lee la respuesta, piensa qué faltó y mejora tu prompt. La práctica te hace experto.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- SECCIÓN 2: TALLER -->
+<section id="taller" style="background:white;border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+<div class="container">
+  <div class="reveal">
+    <div class="section-tag badge-t">Módulo 2</div>
+    <h2 class="section-title">Taller Interactivo — 12 Retos</h2>
+    <p class="section-desc">Selecciona un reto, completa los 4 campos de PERTCOF y arma tu prompt. Compáralo con el ejemplo de referencia y mejora con cada intento.</p>
+    <div class="progress-bar-mini" id="progressPips"></div>
+  </div>
+
+  <div class="reto-grid reveal" id="retoGrid"></div>
+
+  <div class="card reveal" id="workshopCard">
+    <div class="reto-header" id="retoHeader"></div>
+    <div class="fields-grid">
+      <div class="field-group">
+        <label class="field-label"><span class="dot dot-per"></span>PER — Persona</label>
+        <span class="field-hint">¿Qué rol debe asumir la IA? (profesión, experiencia, estilo)</span>
+        <textarea id="fieldPer" class="focus-per"></textarea>
+        <div class="field-feedback" id="fbPer"></div>
+      </div>
+      <div class="field-group">
+        <label class="field-label"><span class="dot dot-t"></span>T — Tarea</label>
+        <span class="field-hint">¿Qué debe hacer? Usa verbos de acción (crea, explica, compara...)</span>
+        <textarea id="fieldT" class="focus-t"></textarea>
+        <div class="field-feedback" id="fbT"></div>
+      </div>
+      <div class="field-group">
+        <label class="field-label"><span class="dot dot-co"></span>CO — Contexto</label>
+        <span class="field-hint">¿Cuál es la situación? (para quién, restricciones, datos clave)</span>
+        <textarea id="fieldCo" class="focus-co"></textarea>
+        <div class="field-feedback" id="fbCo"></div>
+      </div>
+      <div class="field-group">
+        <label class="field-label"><span class="dot dot-f"></span>F — Formato</label>
+        <span class="field-hint">¿Cómo quieres la respuesta? (lista, tabla, paso a paso...)</span>
+        <textarea id="fieldF" class="focus-f"></textarea>
+        <div class="field-feedback" id="fbF"></div>
+      </div>
+    </div>
+
+    <div class="quality-bar-container">
+      <div class="quality-header">
+        <span class="quality-label">Calidad del Prompt</span>
+        <span class="quality-score" id="qualityScoreText">0%</span>
+      </div>
+      <div class="quality-track"><div class="quality-fill" id="qualityFill"></div></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="assemblePrompt()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        Armar Prompt
+      </button>
+      <button class="btn btn-secondary btn-copy" id="copyBtn" onclick="copyPrompt()" style="display:none">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+        Copiar Prompt
+      </button>
+      <button class="btn btn-danger" onclick="clearFields()">Limpiar</button>
+    </div>
+
+    <div class="preview-area">
+      <div class="preview-panel" id="previewPanel">
+        <div class="comparison-grid">
+          <div>
+            <div class="comp-label"><span class="comp-dot student-dot"></span>Tu Prompt</div>
+            <div class="preview-box" id="studentPreview"></div>
+          </div>
+          <div>
+            <div class="comp-label"><span class="comp-dot ref-dot"></span>Ejemplo de Referencia</div>
+            <div class="ref-box" id="refPreview"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- HISTORIAL -->
+<section id="historial">
+<div class="container">
+  <div class="reveal">
+    <div class="section-tag badge-f">Progreso</div>
+    <h2 class="section-title">Historial de Prompts</h2>
+    <p class="section-desc">Revisa tu evolución. Haz clic en cualquier entrada para ver el prompt completo.</p>
+  </div>
+  <div id="historyContainer" class="reveal">
+    <div class="history-empty" id="historyEmpty"><p>Aún no has armado ningún prompt. ¡Selecciona un reto y comienza!</p></div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+</div>
+</section>
+
+<footer class="footer"><p>PERTCOF — Herramienta pedagógica para la escritura de prompts estructurados</p></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const RETOS = [
+  {
+    id:1, emoji:"🍳", area:"Cocina", nombre:"Reto 1", dificultad:"basico", label:"Básico",
+    titulo:"Una receta para una ocasión especial",
+    descripcion:"Quieres preparar algo delicioso para una reunión familiar o entre amigos, pero necesitas que sea fácil, rápido y que se adapte a los gustos y restricciones de los invitados.",
+    placeholders:{
+      per:"Ej: Eres un chef casero con experiencia en recetas fáciles y rápidas...",
+      t:"Ej: Recomiéndame una receta completa (entrada, plato fuerte y bebida)...",
+      co:"Ej: Es una cena para 6 personas, tenemos 1 hora para cocinar, hay un invitado vegetariano...",
+      f:"Ej: Lista de ingredientes + pasos numerados con tiempos estimados..."
+    },
+    referencia:"[PER] Eres un chef casero con experiencia en comida latinoamericana fácil de preparar, especializado en recetas para reuniones familiares.\n\n[T] Recomiéndame un menú completo (entrada, plato fuerte y bebida) que sea fácil de preparar y que impresione a los invitados.\n\n[CO] La reunión es para 6 personas, incluyendo un vegetariano y un niño de 8 años. Tenemos máximo 1 hora de preparación, presupuesto de $50.000 COP y una cocina básica (sin horno).\n\n[F] Para cada plato: nombre, lista de ingredientes con cantidades, pasos numerados con tiempo estimado por paso, y un consejo para la presentación."
+  },
+  {
+    id:2, emoji:"🌱", area:"Medio ambiente", nombre:"Reto 2", dificultad:"basico", label:"Básico",
+    titulo:"Reducir residuos en tu colegio o universidad",
+    descripcion:"Quieres proponer un plan realista para reducir la basura y el desperdicio en tu institución educativa. Necesitas ideas prácticas que puedas presentar a las directivas.",
+    placeholders:{
+      per:"Ej: Eres un educador ambiental con experiencia en proyectos ecológicos en instituciones educativas...",
+      t:"Ej: Diseña un plan de 5 acciones concretas para reducir residuos...",
+      co:"Ej: Es un colegio de 800 estudiantes, no tiene programa de reciclaje, el presupuesto es limitado...",
+      f:"Ej: Lista numerada con cada acción, recursos necesarios, responsables y plazo..."
+    },
+    referencia:"[PER] Eres un educador ambiental con experiencia implementando programas de reciclaje y reducción de residuos en colegios de ciudades colombianas.\n\n[T] Diseña un plan con 5 acciones concretas y realizables para reducir los residuos plásticos y de papel en una institución educativa.\n\n[CO] El colegio tiene 800 estudiantes de bachillerato, no cuenta con programa de reciclaje, genera muchos residuos en la cafetería (vasos y platos desechables). El presupuesto disponible es bajo (menos de $200.000 COP) y se necesita aprobación del rector.\n\n[F] Para cada acción: nombre de la iniciativa, descripción en 2-3 líneas, materiales o recursos necesarios, quién la lidera (estudiantes/profesores) y plazo sugerido de implementación."
+  },
+  {
+    id:3, emoji:"📱", area:"Redes sociales", nombre:"Reto 3", dificultad:"basico", label:"Básico",
+    titulo:"Crear contenido educativo para redes sociales",
+    descripcion:"Quieres crear una serie de publicaciones para Instagram o TikTok sobre un tema que te apasiona y que pueda enseñarle algo útil a otros jóvenes.",
+    placeholders:{
+      per:"Ej: Eres un creador de contenido educativo con experiencia en redes sociales para público joven...",
+      t:"Ej: Crea un plan de 5 publicaciones para Instagram sobre...",
+      co:"Ej: Mi público son estudiantes de 15-22 años, el tema es finanzas personales para jóvenes...",
+      f:"Ej: Para cada publicación: título llamativo, texto del post, sugerencia visual y hashtags..."
+    },
+    referencia:"[PER] Eres un creador de contenido educativo para redes sociales, especializado en hacer temas complejos accesibles y atractivos para jóvenes de 15 a 22 años.\n\n[T] Crea un plan de 5 publicaciones para Instagram (tipo carrusel) sobre finanzas personales para estudiantes que están aprendiendo a manejar su propio dinero.\n\n[CO] El público son estudiantes colombianos de bachillerato y primeros semestres de universidad. Muchos reciben mesada o tienen pequeños ingresos por trabajos de medio tiempo. No tienen conocimientos previos de finanzas.\n\n[F] Para cada publicación: título llamativo (máximo 8 palabras), texto principal del post (máximo 100 palabras), idea de diseño visual (qué poner en el carrusel), y 5 hashtags relevantes."
+  },
+  {
+    id:4, emoji:"🏋️", area:"Salud y bienestar", nombre:"Reto 4", dificultad:"basico", label:"Básico",
+    titulo:"Rutina de ejercicio para estudiantes",
+    descripcion:"Necesitas una rutina de ejercicio que se adapte a tu vida de estudiante: poco tiempo, sin gimnasio, sin equipos costosos. Algo que realmente puedas cumplir.",
+    placeholders:{
+      per:"Ej: Eres un entrenador personal con experiencia en rutinas para personas con poco tiempo...",
+      t:"Ej: Diseña una rutina semanal de ejercicio en casa de 30 minutos...",
+      co:"Ej: Soy estudiante, no tengo equipo, solo puedo entrenar en la tarde, mi objetivo es tener más energía...",
+      f:"Ej: Tabla con los días de la semana, ejercicios, series, repeticiones y descanso..."
+    },
+    referencia:"[PER] Eres un entrenador personal certificado con experiencia diseñando rutinas de ejercicio en casa para personas jóvenes con poco tiempo y sin equipamiento.\n\n[T] Diseña una rutina semanal de ejercicio (lunes a viernes) de máximo 30 minutos por sesión, enfocada en mejorar la energía y reducir el estrés.\n\n[CO] Soy un estudiante de 17 años sin experiencia previa en ejercicio. No tengo pesas ni equipos, solo una colchoneta. Estudio en la mañana y puedo entrenar entre 4-5 PM. Mi objetivo es sentirme con más energía y dormir mejor.\n\n[F] Tabla semanal con: día, nombre del ejercicio, breve descripción del movimiento, series y repeticiones, y tiempo de descanso entre series. Al final, incluye 3 consejos de calentamiento y estiramiento."
+  },
+  {
+    id:5, emoji:"📖", area:"Historia", nombre:"Reto 5", dificultad:"intermedio", label:"Intermedio",
+    titulo:"Comparar dos momentos históricos",
+    descripcion:"Tienes que hacer una tarea o exposición donde compares dos eventos o períodos históricos. Necesitas que la IA te ayude a organizar la comparación de forma clara.",
+    placeholders:{
+      per:"Ej: Eres un profesor de historia con habilidad para explicar comparaciones entre épocas...",
+      t:"Ej: Compara las causas y consecuencias de dos revoluciones...",
+      co:"Ej: Es para una exposición de clase de 10 minutos, grado 10, nivel bachillerato...",
+      f:"Ej: Tabla comparativa + resumen de similitudes y diferencias en párrafos cortos..."
+    },
+    referencia:"[PER] Eres un profesor de historia apasionado, experto en hacer comparaciones claras y comprensibles entre diferentes épocas y eventos históricos.\n\n[T] Compara la Revolución Francesa (1789) y la Independencia de Colombia (1810) identificando similitudes y diferencias en sus causas, desarrollo y consecuencias para la sociedad.\n\n[CO] Es para una exposición de clase de 10 minutos en grado 10 de bachillerato. Mis compañeros no conocen mucho del tema y necesito que sea fácil de entender. Debo usar algún recurso visual.\n\n[F] Entrega: (1) Tabla comparativa con columnas: aspecto, Revolución Francesa, Independencia de Colombia. (2) Resumen de 3 similitudes y 3 diferencias en párrafos de 2-3 líneas. (3) Sugerencia de una línea de tiempo visual que pueda dibujar para la exposición."
+  },
+  {
+    id:6, emoji:"🎵", area:"Música y arte", nombre:"Reto 6", dificultad:"intermedio", label:"Intermedio",
+    titulo:"Crear una playlist temática con justificación",
+    descripcion:"Quieres crear una playlist musical para una ocasión particular (estudiar, un evento, un estado de ánimo) y necesitas que cada canción tenga una razón de estar ahí.",
+    placeholders:{
+      per:"Ej: Eres un curador musical con amplio conocimiento en géneros diversos...",
+      t:"Ej: Crea una playlist de 10 canciones para...",
+      co:"Ej: Es para estudiar concentrado, me gustan los géneros indie y lo-fi, prefiero canciones sin letra en español...",
+      f:"Ej: Lista numerada con: canción, artista, género, y una frase explicando por qué la elegiste..."
+    },
+    referencia:"[PER] Eres un curador musical con conocimiento profundo de diversos géneros, desde clásicos hasta tendencias actuales, y experiencia creando playlists funcionales para diferentes actividades.\n\n[T] Crea una playlist de 10 canciones ideales para sesiones de estudio concentrado de 2-3 horas, organizadas en un orden que mantenga el enfoque sin aburrir.\n\n[CO] Me gustan géneros como lo-fi, indie y jazz suave. Prefiero canciones instrumentales o con poca letra. Estudio en las tardes y me distraigo fácilmente con letras en español. Uso Spotify.\n\n[F] Lista numerada con: nombre de la canción, artista, género, duración aproximada, y una frase explicando por qué esa canción funciona para estudiar y por qué va en esa posición de la playlist."
+  },
+  {
+    id:7, emoji:"💡", area:"Emprendimiento", nombre:"Reto 7", dificultad:"intermedio", label:"Intermedio",
+    titulo:"Evaluar una idea de negocio estudiantil",
+    descripcion:"Tienes una idea para ganar dinero como estudiante (vender algo, ofrecer un servicio, crear contenido) y quieres que la IA te ayude a evaluarla y mejorarla antes de lanzarte.",
+    placeholders:{
+      per:"Ej: Eres un asesor de emprendimiento juvenil con experiencia en negocios de bajo presupuesto...",
+      t:"Ej: Evalúa mi idea de negocio, identifica puntos fuertes y débiles y sugiere mejoras...",
+      co:"Ej: Quiero vender postres caseros en la universidad, mi presupuesto es de $100.000, no tengo experiencia...",
+      f:"Ej: Análisis en tabla (fortalezas/debilidades) + 3 mejoras concretas + sugerencia de nombre..."
+    },
+    referencia:"[PER] Eres un asesor de emprendimiento juvenil con experiencia ayudando a estudiantes latinoamericanos a lanzar negocios pequeños con presupuesto limitado, especialmente en venta de alimentos y servicios locales.\n\n[T] Evalúa mi idea de negocio, identifica sus 3 mayores fortalezas y 3 riesgos principales, y propón mejoras concretas para aumentar mis probabilidades de éxito.\n\n[CO] Quiero vender postres caseros (brownies y galletas) en mi universidad durante los descansos. Mi presupuesto inicial es $100.000 COP, sé cocinar bien pero nunca he vendido nada. Hay 2.000 estudiantes en la sede y no existe otra venta de postres cerca.\n\n[F] Entrega: (1) Tabla con fortalezas y riesgos. (2) Para cada riesgo, una solución práctica en 2-3 líneas. (3) Cálculo estimado de inversión inicial vs. ganancia del primer mes. (4) 3 nombres creativos para el negocio con justificación."
+  },
+  {
+    id:8, emoji:"🔬", area:"Ciencia", nombre:"Reto 8", dificultad:"intermedio", label:"Intermedio",
+    titulo:"Explicar un fenómeno científico de forma creativa",
+    descripcion:"Necesitas entender (o explicar a otros) un fenómeno de la naturaleza o un concepto científico. Quieres una explicación clara, con analogías y ejemplos cotidianos.",
+    placeholders:{
+      per:"Ej: Eres un divulgador científico con talento para explicar ciencia con analogías cotidianas...",
+      t:"Ej: Explica cómo funciona el cambio climático de forma comprensible para un adolescente...",
+      co:"Ej: Es para una tarea de biología de grado 9, necesito entenderlo yo y poder explicárselo a mis compañeros...",
+      f:"Ej: Explicación en 3 niveles de complejidad + 2 analogías cotidianas + un dato sorprendente..."
+    },
+    referencia:"[PER] Eres un divulgador científico con talento para explicar conceptos complejos usando analogías de la vida cotidiana, al estilo de canales de YouTube como Kurzgesagt o QuantumFracture.\n\n[T] Explica cómo funciona el efecto invernadero y por qué el aumento de gases de efecto invernadero está cambiando el clima del planeta.\n\n[CO] Es para una tarea de biología de grado 9. Necesito entenderlo bien yo primero y luego poder explicárselo a mis compañeros en una exposición de 5 minutos. Mis compañeros no tienen conocimientos avanzados de química.\n\n[F] Entrega: (1) Explicación sencilla en máximo 200 palabras usando al menos 2 analogías de la vida diaria. (2) La misma explicación en versión más técnica (para que yo la entienda a fondo). (3) Un dato sorprendente o impactante que pueda usar para abrir mi exposición. (4) 3 preguntas que podría hacerle a mis compañeros para verificar que entendieron."
+  },
+  {
+    id:9, emoji:"🌐", area:"Tecnología", nombre:"Reto 9", dificultad:"avanzado", label:"Avanzado",
+    titulo:"Crear una página web personal",
+    descripcion:"Quieres crear una página web sencilla para presentarte (portafolio, blog, o página de contacto) pero no sabes por dónde empezar. Necesitas guía paso a paso.",
+    placeholders:{
+      per:"Ej: Eres un desarrollador web que enseña a principiantes a crear sus primeras páginas...",
+      t:"Ej: Guíame paso a paso para crear una página web personal con HTML y CSS...",
+      co:"Ej: Nunca he programado, tengo un computador con Windows, quiero mostrar mis proyectos escolares...",
+      f:"Ej: Tutorial paso a paso con código incluido, explicando cada parte del código..."
+    },
+    referencia:"[PER] Eres un desarrollador web y profesor de programación con experiencia enseñando a personas sin conocimientos previos a crear sus primeras páginas web desde cero.\n\n[T] Guíame paso a paso para crear una página web personal tipo portafolio donde pueda mostrar mis proyectos y datos de contacto, usando solo HTML y CSS básico.\n\n[CO] Nunca he programado. Tengo un computador con Windows 11 y acceso a internet. Quiero que la página tenga: una sección sobre mí, una galería con 3-4 proyectos escolares (con imagen y descripción), y un formulario de contacto. No quiero pagar hosting por ahora.\n\n[F] Tutorial paso a paso: (1) Qué herramientas descargar y cómo instalarlas. (2) Estructura de archivos del proyecto. (3) Código HTML completo comentado línea por línea. (4) Código CSS con explicación de cada estilo. (5) Cómo publicarla gratis usando GitHub Pages con instrucciones detalladas."
+  },
+  {
+    id:10, emoji:"🎬", area:"Cine y literatura", nombre:"Reto 10", dificultad:"avanzado", label:"Avanzado",
+    titulo:"Analizar una película o libro a fondo",
+    descripcion:"Viste una película o leíste un libro que te impactó y necesitas hacer un análisis profundo para una tarea, un blog o simplemente para entenderlo mejor.",
+    placeholders:{
+      per:"Ej: Eres un crítico de cine/literatura con experiencia analizando obras desde múltiples perspectivas...",
+      t:"Ej: Analiza la película/libro identificando temas principales, símbolos y el mensaje del autor...",
+      co:"Ej: La obra es [nombre], es para una tarea de español de grado 11, debo incluir mi opinión personal...",
+      f:"Ej: Análisis en secciones: sinopsis sin spoilers, temas principales, análisis de personajes, opinión crítica..."
+    },
+    referencia:"[PER] Eres un crítico de cine y literatura con experiencia analizando obras audiovisuales y literarias desde perspectivas narrativas, sociales y artísticas, y que sabe adaptar su análisis al nivel del lector.\n\n[T] Analiza la película \"Coco\" (Pixar, 2017) identificando sus temas principales, el simbolismo cultural, el arco de transformación del protagonista y el mensaje que transmite sobre la familia y la memoria.\n\n[CO] Es para una tarea de Español y Literatura de grado 11. El profesor pidió un análisis de mínimo 500 palabras que incluya opinión personal argumentada. Mis compañeros también vieron la película, así que puedo incluir spoilers.\n\n[F] Análisis organizado en: (1) Ficha técnica breve (director, año, género, duración). (2) Sinopsis en 3-4 líneas. (3) Análisis de 3 temas principales con ejemplos de escenas. (4) Análisis del personaje principal y su transformación. (5) Simbolismo cultural mexicano y su importancia. (6) Mi opinión personal argumentada (dejar espacio para que yo la complete)."
+  },
+  {
+    id:11, emoji:"🤝", area:"Convivencia", nombre:"Reto 11", dificultad:"avanzado", label:"Avanzado",
+    titulo:"Plan contra el bullying en tu institución",
+    descripcion:"Quieres proponer un plan de convivencia para reducir el acoso escolar en tu colegio o universidad. Necesitas algo concreto que puedas presentar al consejo estudiantil o a las directivas.",
+    placeholders:{
+      per:"Ej: Eres un psicólogo educativo con experiencia en programas de convivencia escolar...",
+      t:"Ej: Diseña un plan de 4 estrategias para prevenir y responder al bullying...",
+      co:"Ej: Es un colegio de bachillerato con 600 estudiantes, se han reportado casos de cyberbullying...",
+      f:"Ej: Plan con estrategias, actividades concretas, responsables, cronograma y cómo medir resultados..."
+    },
+    referencia:"[PER] Eres un psicólogo educativo con 10 años de experiencia diseñando e implementando programas de convivencia escolar y prevención de bullying en colegios de secundaria en Latinoamérica.\n\n[T] Diseña un plan integral con 4 estrategias concretas para prevenir el bullying (presencial y virtual) y protocolo de respuesta cuando se identifique un caso.\n\n[CO] Es un colegio de bachillerato con 600 estudiantes (grados 6 a 11) en una ciudad colombiana. Se han reportado 8 casos de cyberbullying este semestre, principalmente en WhatsApp. Los profesores no tienen formación en el tema. El rector apoya la iniciativa pero el presupuesto es limitado. Existe un consejo estudiantil activo.\n\n[F] Plan organizado en: (1) Diagnóstico breve de la situación. (2) Cada estrategia con: nombre, objetivo, actividades concretas, responsables y recursos. (3) Protocolo de respuesta paso a paso ante un caso reportado. (4) Cronograma semestral de implementación. (5) Indicadores para medir si el plan está funcionando."
+  },
+  {
+    id:12, emoji:"✈️", area:"Viajes y cultura", nombre:"Reto 12", dificultad:"avanzado", label:"Avanzado",
+    titulo:"Planificar un viaje educativo o de graduación",
+    descripcion:"Quieres ayudar a organizar un viaje de curso, de graduación o una salida educativa. Necesitas un plan detallado que convenza a profesores, padres y compañeros.",
+    placeholders:{
+      per:"Ej: Eres un organizador de viajes grupales con experiencia en viajes educativos para jóvenes...",
+      t:"Ej: Planifica un viaje de 3 días para un grupo de estudiantes de grado 11...",
+      co:"Ej: Somos 35 estudiantes + 3 profesores, presupuesto de $200.000 por persona, destino dentro de Colombia...",
+      f:"Ej: Itinerario día por día con horarios, actividades, costos estimados y recomendaciones..."
+    },
+    referencia:"[PER] Eres un organizador de viajes grupales con experiencia planificando excursiones educativas y viajes de graduación para estudiantes de bachillerato en Colombia, con enfoque en seguridad, diversión y aprendizaje.\n\n[T] Planifica un viaje educativo y recreativo de 3 días (2 noches) para un grupo de estudiantes de grado 11 como viaje de graduación, combinando actividades culturales, aventura y tiempo libre.\n\n[CO] Somos 35 estudiantes y 3 profesores acompañantes. Presupuesto máximo de $250.000 COP por persona (incluye transporte, alojamiento y alimentación). Salimos desde Bogotá. Viajamos en junio (temporada seca). Necesitamos aprobación de los padres y del colegio, así que el plan debe ser seguro y con componente educativo.\n\n[F] Entrega: (1) 3 opciones de destino con pros y contras de cada uno. (2) Itinerario detallado del destino recomendado: día por día con horarios, actividades, tiempos de desplazamiento y comidas. (3) Presupuesto desglosado por categoría. (4) Lista de lo que cada estudiante debe llevar. (5) Recomendaciones de seguridad y números de emergencia."
+  }
+];
+
+let currentReto = 0, attempts = {}, history = [], lastAssembled = "", retosCompletados = new Set();
+
+function init() {
+  renderRetoGrid();
+  selectReto(0);
+  initScrollReveal();
+  initNavHighlight();
+  initFieldListeners();
+  renderProgressPips();
+}
+
+function renderProgressPips() {
+  document.getElementById("progressPips").innerHTML = RETOS.map((r,i) =>
+    `<div class="pip${retosCompletados.has(r.id) ? " done" : ""}"></div>`
+  ).join("");
+}
+
+function renderRetoGrid() {
+  document.getElementById("retoGrid").innerHTML = RETOS.map((r,i) => {
+    const count = attempts[r.id] || 0;
+    const dpClass = r.dificultad === "basico" ? "dp-basico" : r.dificultad === "intermedio" ? "dp-intermedio" : "dp-avanzado";
+    return `<div class="reto-card${i===currentReto?" active":""}" onclick="selectReto(${i})">
+      ${count > 0 ? `<span class="reto-badge-count">${count}</span>` : ""}
+      <div class="reto-emoji">${r.emoji}</div>
+      <div class="reto-num">${r.nombre}</div>
+      <div class="reto-area">${r.area}</div>
+      <span class="diff-pill ${dpClass}">${r.label}</span>
+    </div>`;
+  }).join("");
+}
+
+function selectReto(idx, preserveFields) {
+  currentReto = idx;
+  const r = RETOS[idx];
+  renderRetoGrid();
+  const count = attempts[r.id] || 0;
+  const dpClass = r.dificultad === "basico" ? "diff-basico" : r.dificultad === "intermedio" ? "diff-intermedio" : "diff-avanzado";
+  document.getElementById("retoHeader").innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span style="font-size:1.5rem">${r.emoji}</span>
+      <h3>${r.nombre} — ${r.titulo}</h3>
+      <span class="difficulty ${dpClass}">${r.label}</span>
+      <span class="hero-badge" style="font-size:.75rem;padding:3px 10px;background:var(--per-bg);color:var(--per)">${r.area}</span>
+    </div>
+    <p class="reto-description">${r.descripcion}</p>
+    <div class="attempt-counter">Intentos: <strong>${count}</strong></div>`;
+  document.getElementById("fieldPer").placeholder = r.placeholders.per;
+  document.getElementById("fieldT").placeholder = r.placeholders.t;
+  document.getElementById("fieldCo").placeholder = r.placeholders.co;
+  document.getElementById("fieldF").placeholder = r.placeholders.f;
+  if (!preserveFields) clearFields();
+}
+
+function clearFields() {
+  ["fieldPer","fieldT","fieldCo","fieldF"].forEach(id => document.getElementById(id).value = "");
+  ["fbPer","fbT","fbCo","fbF"].forEach(id => { const el = document.getElementById(id); el.textContent = ""; el.className = "field-feedback"; });
+  document.getElementById("previewPanel").classList.remove("visible");
+  document.getElementById("copyBtn").style.display = "none";
+  lastAssembled = "";
+  updateQuality();
+}
+
+function initFieldListeners() {
+  ["fieldPer","fieldT","fieldCo","fieldF"].forEach(id => {
+    document.getElementById(id).addEventListener("input", () => { evaluateField(id); updateQuality(); });
+  });
+}
+
+function evaluateField(id) {
+  const val = document.getElementById(id).value.trim();
+  const fbId = "fb" + id.replace("field","");
+  const fb = document.getElementById(fbId);
+  if (!val) { fb.textContent = ""; fb.className = "field-feedback"; return; }
+  const words = val.split(/\s+/).length;
+  const comp = id.replace("field","");
+  let msg = "", cls = "";
+
+  if (comp === "Per") {
+    if (words < 4) { msg = "Muy corto. ¿Quién es? Agrega profesión, experiencia o estilo."; cls = "feedback-err"; }
+    else if (words < 10) { msg = "Buen inicio. ¿Puedes agregar más detalle? (experiencia, especialidad)"; cls = "feedback-warn"; }
+    else { msg = "Excelente, el rol está bien definido."; cls = "feedback-ok"; }
+    if (words >= 4 && !/(eres|actúa|experto|especiali|experiencia|profesor|chef|doctor|coach|tutor|asesor|diseñ|program|invest|crít|consul|nutri|psicó|entre|organ|educ|curad|divulg|desarroll)/i.test(val)) {
+      msg = "Tip: incluye un rol concreto (ej: profesor, chef, asesor, diseñador)."; cls = "feedback-warn";
+    }
+  } else if (comp === "T") {
+    if (words < 4) { msg = "Muy corta. Usa verbos de acción: crea, explica, compara, diseña, recomienda..."; cls = "feedback-err"; }
+    else if (words < 10) { msg = "Va bien. ¿Puedes ser más específico en lo que necesitas?"; cls = "feedback-warn"; }
+    else { msg = "Tarea clara y específica."; cls = "feedback-ok"; }
+    if (words >= 4 && !/(crea|diseña|explica|compara|recomienda|elabora|analiza|evalúa|haz|describe|genera|planifica|guía|identifica|propón|sugiere|escribe|organiza|desarrolla|dame|quiero)/i.test(val)) {
+      msg = "Tip: usa verbos de acción claros como: crea, explica, compara, recomienda."; cls = "feedback-warn";
+    }
+  } else if (comp === "Co") {
+    if (words < 6) { msg = "Poco contexto. ¿Para quién es? ¿Qué limitaciones hay? ¿Cuál es la situación?"; cls = "feedback-err"; }
+    else if (words < 15) { msg = "Contexto básico. Intenta agregar más detalles: números, restricciones, público."; cls = "feedback-warn"; }
+    else { msg = "Buen contexto, con suficiente información."; cls = "feedback-ok"; }
+  } else if (comp === "F") {
+    if (words < 3) { msg = "¿Cómo la quieres? lista, tabla, paso a paso, párrafos, con ejemplos..."; cls = "feedback-err"; }
+    else if (words < 8) { msg = "Bien, pero podrías detallar más la estructura que esperas."; cls = "feedback-warn"; }
+    else { msg = "Formato bien especificado."; cls = "feedback-ok"; }
+    if (words >= 3 && !/(tabla|lista|paso|párrafo|resum|seccion|punto|formato|present|entreg|organ|estruct|ejemplo|numer|orden|diagram|bullet|carrusel|itinerario|código|tutorial|calend|crono)/i.test(val)) {
+      msg = "Tip: menciona un formato concreto: tabla, lista, paso a paso, párrafos cortos."; cls = "feedback-warn";
+    }
+  }
+  fb.textContent = msg;
+  fb.className = "field-feedback " + cls;
+}
+
+function getFieldScore(id) {
+  const val = document.getElementById(id).value.trim();
+  if (!val) return 0;
+  const words = val.split(/\s+/).length;
+  const comp = id.replace("field","");
+  const thresholds = { Per:[4,10,18], T:[4,10,18], Co:[6,15,28], F:[3,8,15] };
+  const t = thresholds[comp];
+  let score;
+  if (words >= t[2]) score = 100;
+  else if (words >= t[1]) score = 60 + 40 * ((words - t[1]) / (t[2] - t[1]));
+  else if (words >= t[0]) score = 30 + 30 * ((words - t[0]) / (t[1] - t[0]));
+  else score = 30 * (words / t[0]);
+  return Math.min(100, Math.round(score));
+}
+
+function updateQuality() {
+  const scores = ["fieldPer","fieldT","fieldCo","fieldF"].map(getFieldScore);
+  const avg = Math.round(scores.reduce((a,b)=>a+b,0)/4);
+  const fill = document.getElementById("qualityFill");
+  const text = document.getElementById("qualityScoreText");
+  fill.style.width = avg + "%";
+  text.textContent = avg + "%";
+  if (avg < 30) { fill.style.background = "#EF5350"; text.style.color = "#C62828"; }
+  else if (avg < 60) { fill.style.background = "#FFA726"; text.style.color = "#E65100"; }
+  else if (avg < 85) { fill.style.background = "#66BB6A"; text.style.color = "#2E7D32"; }
+  else { fill.style.background = "linear-gradient(90deg,#66BB6A,#26A69A)"; text.style.color = "#00796B"; }
+}
+
+function assemblePrompt() {
+  const per = document.getElementById("fieldPer").value.trim();
+  const t = document.getElementById("fieldT").value.trim();
+  const co = document.getElementById("fieldCo").value.trim();
+  const f = document.getElementById("fieldF").value.trim();
+  if (!per && !t && !co && !f) { showToast("Escribe en al menos un campo para armar tu prompt."); return; }
+  ["fieldPer","fieldT","fieldCo","fieldF"].forEach(evaluateField);
+  updateQuality();
+
+  const parts = [];
+  if (per) parts.push("[PER] " + per);
+  if (t) parts.push("[T] " + t);
+  if (co) parts.push("[CO] " + co);
+  if (f) parts.push("[F] " + f);
+  lastAssembled = parts.join("\n\n");
+
+  const reto = RETOS[currentReto];
+  if (!attempts[reto.id]) attempts[reto.id] = 0;
+  attempts[reto.id]++;
+  retosCompletados.add(reto.id);
+
+  const scores = ["fieldPer","fieldT","fieldCo","fieldF"].map(getFieldScore);
+  const avg = Math.round(scores.reduce((a,b)=>a+b,0)/4);
+  history.unshift({ reto: reto.emoji + " " + reto.nombre + " — " + reto.area, prompt: lastAssembled, quality: avg,
+    time: new Date().toLocaleTimeString("es-CO",{hour:"2-digit",minute:"2-digit",second:"2-digit"}), attempt: attempts[reto.id] });
+  renderHistory();
+  renderProgressPips();
+  selectReto(currentReto, true);
+
+  document.getElementById("studentPreview").textContent = lastAssembled;
+  document.getElementById("refPreview").textContent = reto.referencia;
+  document.getElementById("previewPanel").classList.add("visible");
+  document.getElementById("copyBtn").style.display = "inline-flex";
+  showToast(`¡Prompt armado! (Intento #${attempts[reto.id]}) Compáralo con la referencia.`);
+  document.getElementById("previewPanel").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+async function copyPrompt() {
+  if (!lastAssembled) return;
+  try {
+    await navigator.clipboard.writeText(lastAssembled);
+    const btn = document.getElementById("copyBtn");
+    btn.classList.add("copied");
+    btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> ¡Copiado!';
+    setTimeout(() => {
+      btn.classList.remove("copied");
+      btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copiar Prompt';
+    }, 2000);
+  } catch { showToast("No se pudo copiar. Selecciona el texto manualmente."); }
+}
+
+function renderHistory() {
+  const empty = document.getElementById("historyEmpty"), list = document.getElementById("historyList");
+  if (history.length === 0) { empty.style.display = "block"; list.innerHTML = ""; return; }
+  empty.style.display = "none";
+  list.innerHTML = history.map(h => {
+    const qColor = h.quality < 30 ? "#C62828" : h.quality < 60 ? "#E65100" : h.quality < 85 ? "#2E7D32" : "#00796B";
+    return `<div class="history-item" onclick="this.classList.toggle('expanded')">
+      <div class="history-meta"><span class="history-reto">${h.reto} — Intento #${h.attempt}</span><span class="history-time">${h.time}</span></div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span class="history-quality" style="color:${qColor}">Calidad: ${h.quality}%</span></div>
+      <div class="history-preview">${h.prompt}</div>
+      <div class="history-expanded"><pre>${h.prompt}</pre></div>
+    </div>`;
+  }).join("");
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2800);
+}
+
+function showExample(id, btn) {
+  document.querySelectorAll(".ex-tab").forEach(t => t.classList.remove("active"));
+  document.querySelectorAll(".example-block").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("ex-" + id).classList.add("active");
+}
+
+function closeNav() { document.getElementById("navLinks").classList.remove("open"); }
+
+function initScrollReveal() {
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("visible"); obs.unobserve(e.target); }});
+  }, { threshold: 0.08 });
+  document.querySelectorAll(".reveal").forEach(el => obs.observe(el));
+}
+
+function initNavHighlight() {
+  const links = document.querySelectorAll(".nav-links a");
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.remove("active"));
+        const t = document.querySelector(`.nav-links a[href="#${e.target.id}"]`);
+        if (t) t.classList.add("active");
+      }
+    });
+  }, { rootMargin: "-40% 0px -60% 0px" });
+  ["aprendizaje","taller","historial"].forEach(s => { const el = document.getElementById(s); if (el) obs.observe(el); });
+}
+
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
